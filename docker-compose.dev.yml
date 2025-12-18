@@ -1,0 +1,64 @@
+version: '3.8'
+
+# Development Docker Compose configuration with hot-reload
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: financial-agent-api-dev
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debugger port
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=debug
+      - ENABLE_DEMO_KEYS=true
+    volumes:
+      # Mount source code for hot-reload
+      - ./financial_agent:/app/financial_agent
+      - ./main.py:/app/main.py
+      - ./test_api.py:/app/test_api.py
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./data:/app/data
+      - ./reports_output:/app/reports_output
+    restart: unless-stopped
+    networks:
+      - financial-agent-dev-network
+    depends_on:
+      - redis
+    stdin_open: true
+    tty: true
+
+  redis:
+    image: redis:7-alpine
+    container_name: financial-agent-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-dev-data:/data
+    networks:
+      - financial-agent-dev-network
+
+  # Redis Commander - Web UI for Redis
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: financial-agent-redis-ui
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - financial-agent-dev-network
+
+networks:
+  financial-agent-dev-network:
+    driver: bridge
+
+volumes:
+  redis-dev-data:

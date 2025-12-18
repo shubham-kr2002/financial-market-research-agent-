@@ -4,15 +4,26 @@ An advanced AI-powered agent for comprehensive financial market research and ana
 
 ## 🌟 Key Features
 
+### Core Capabilities
 - 🤖 **Intelligent Agent Orchestration** - ReAct pattern for complex reasoning
 - 📊 **Multi-Source Data Integration** - Yahoo Finance, NewsAPI, Alpha Vantage
 - 📈 **Comprehensive Analysis** - Technical, fundamental, and sentiment analysis
 - 📰 **Real-Time News Aggregation** - Latest financial news and market updates
-- 📄 **Professional Report Generator** - AI-synthesized research reports (NEW!)
+- 📄 **Professional Report Generator** - AI-synthesized research reports
 - 🧠 **RAG Knowledge Base** - Vector database for document retrieval
 - 💬 **Conversational Memory** - Context-aware multi-turn interactions
 - 🔄 **Task Decomposition** - Breaks complex queries into actionable steps
 - ⚡ **Error Recovery** - Robust handling of API failures and edge cases
+
+### REST API (NEW!)
+- 🚀 **FastAPI Application** - Production-ready REST API
+- 🔐 **Authentication** - API key-based authentication with JWT support
+- ⏱️ **Rate Limiting** - Tiered rate limits (Free/Basic/Premium)
+- 📚 **Interactive Documentation** - Swagger UI and ReDoc
+- 🐳 **Docker Support** - Containerized deployment
+- 🧪 **Comprehensive Tests** - Full test suite with pytest
+
+See [API_QUICKSTART.md](API_QUICKSTART.md) for API details.
 
 ## Project Structure
 
@@ -25,20 +36,31 @@ Financial Market Research Agent/
 │   ├── tools/               # Financial data tools
 │   │   ├── news_fetcher.py  # NewsAPI integration
 │   │   └── stock_data_fetcher.py  # Yahoo Finance integration
-│   ├── reports/             # Report generation (NEW!)
+│   ├── reports/             # Report generation
 │   │   ├── report_generator.py    # Professional report generator
 │   │   └── __init__.py
 │   ├── data/                # Data management and RAG
 │   │   ├── knowledge_base.py      # Vector database RAG system
 │   │   └── document_loader.py     # Document processing
-│   ├── api/                 # API utilities
+│   ├── api/                 # REST API (NEW!)
+│   │   ├── app.py           # FastAPI application
+│   │   ├── models.py        # Pydantic models
+│   │   ├── security.py      # Auth & rate limiting
+│   │   └── __init__.py
 │   └── config.py            # Configuration management
 ├── docs/                    # Documentation
-│   ├── ORCHESTRATOR.md      # Agent orchestrator guide (NEW!)
+│   ├── API.md               # Complete API documentation
+│   ├── ORCHESTRATOR.md      # Agent orchestrator guide
+│   ├── REPORT_GENERATOR.md  # Report generator guide
 │   ├── SETUP.md             # Setup instructions
 │   └── MIGRATION_GUIDE.md   # OpenAI to Gemini migration
-├── main.py                  # Interactive entry point
-├── test_orchestrator.py     # Orchestrator test suite (NEW!)
+├── main.py                  # Interactive CLI entry point
+├── test_orchestrator.py     # Orchestrator test suite
+├── test_report_generator.py # Report generator tests
+├── test_api.py              # API test suite (NEW!)
+├── Dockerfile               # Docker configuration (NEW!)
+├── docker-compose.yml       # Docker Compose (NEW!)
+├── API_QUICKSTART.md        # API quick start guide (NEW!)
 ├── requirements.txt         # Python dependencies
 └── .env                     # API keys (not in repo)
 ```
@@ -165,17 +187,83 @@ report = agent.generate_report("AAPL", report_type="comprehensive")
 - 🤖 AI-synthesized insights using Google Gemini
 - 💾 Auto-save to `reports/` directory
 
+## 🌐 REST API (NEW!)
+
+Full-featured FastAPI application for programmatic access:
+
+### Quick Start
+
+```bash
+# Start the API server
+python -m financial_agent.api.app
+
+# Or use uvicorn
+uvicorn financial_agent.api.app:app --reload
+
+# Or use Docker
+docker-compose up -d
+```
+
+### Generate API Key
+
+```bash
+curl -X POST "http://localhost:8000/auth/generate-key?user_id=your_id&tier=free"
+```
+
+### Example API Request
+
+```bash
+curl -X POST "http://localhost:8000/query/company" \
+  -H "X-API-Key: fmra_xxxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ticker": "AAPL",
+    "depth": "standard"
+  }'
+```
+
+### API Features
+
+- 🔐 **Authentication** - API key & JWT support
+- ⚡ **Rate Limiting** - 3 tiers (Free: 10/hr, Basic: 100/hr, Premium: 1000/hr)
+- 📚 **Documentation** - Interactive Swagger UI at `/docs`
+- 🐳 **Docker Ready** - Dockerfile and docker-compose.yml included
+- 🧪 **Tested** - Comprehensive test suite
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/query/general` | POST | General research queries |
+| `/query/company` | POST | Company analysis |
+| `/query/market-research` | POST | Market trend research |
+| `/query/compare` | POST | Stock comparison |
+| `/reports/generate` | POST | Generate reports |
+| `/health` | GET | Health check |
+
+**See [API_QUICKSTART.md](API_QUICKSTART.md) for complete API documentation.**
+
 ## 📖 Documentation
 
+- **[API Quick Start](API_QUICKSTART.md)** - REST API getting started guide (NEW!)
+- **[API Documentation](docs/API.md)** - Complete API reference (NEW!)
 - **[Orchestrator Guide](docs/ORCHESTRATOR.md)** - Comprehensive agent documentation
-- **[Report Generator Guide](docs/REPORT_GENERATOR.md)** - Report generation documentation (NEW!)
+- **[Report Generator Guide](docs/REPORT_GENERATOR.md)** - Report generation documentation
 - **[Setup Guide](docs/SETUP.md)** - Detailed installation instructions
 - **[Migration Guide](docs/MIGRATION_GUIDE.md)** - OpenAI to Gemini migration
 
 ## 🧪 Testing
 
 ```bash
-# Run orchestrator tests
+# Run all tests
+pytest
+
+# Run specific test suites
+pytest test_orchestrator.py -v
+pytest test_report_generator.py -v
+pytest test_api.py -v
+
+# Run with coverage
 python test_orchestrator.py
 
 # Test configuration
